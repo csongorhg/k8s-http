@@ -43,6 +43,10 @@ jobs:
     needs: [test]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    # NOTE: permission is required to publish the image on ghcr.io
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
 
