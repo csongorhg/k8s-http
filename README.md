@@ -27,3 +27,16 @@ curl localhost:8080
 go test -v
 ```
 
+## Docker
+
+### Build
+
+```bash
+docker build -t k8s-http:dev .
+```
+
+### Run
+
+```bash
+docker run --rm -d -p 8080:8080 k8s-http:dev
+```
