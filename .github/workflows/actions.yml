@@ -1,0 +1,64 @@
+name: Build, test and push Docker image
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.3"
+
+      - name: Build
+        run: go build -v ./...
+
+      - name: Test
+        run: go test -v ./...
+
+      - name: Build Docker image
+        run: docker build -t k8s-http:dev .
+
+      - name: Smoke test Docker image
+        run: |
+          docker run --name server-app --rm -d -p 8080:8080 k8s-http:dev
+          sleep 2
+          response=$(curl -s localhost:8080)
+          if [ "$response" != "Hello World!" ]; then
+            echo "FAIL: expected 'Hello World!', got '$response'"
+            docker stop server-app
+            exit 1
+          fi
+          echo "Smoke test passed!"
+          docker stop server-app
+
+  registry-push:
+    needs: [test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate tag
+        id: tag
+        run: echo "value=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.value }}
