@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: k8s-http-deployment
+  name: k8s-http-deployment
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8s-http-deployment
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: k8s-http-deployment
+    spec:
+      containers:
+        - image: ghcr.io/csongorhg/k8s-http:1782935592
+          name: k8s-http
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+status: {}
