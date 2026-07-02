@@ -6,6 +6,7 @@ Requirements:
   - Go
   - Docker
   - minikube
+  - Terraform
 
 ## Build
 
@@ -91,4 +92,13 @@ curl localhost:8080
 
 ```bash
 minikube stop
+```
+
+## Terraform
+
+To provision the resources, make sure, that the minikube cluster is running
+
+```bash
+terraform plan
+terraform apply
 ```

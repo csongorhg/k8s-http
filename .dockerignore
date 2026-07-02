@@ -5,3 +5,6 @@ README.md
 k8s-http
 server_test.go
 k8s-http-deployment.yaml
+.terraform/
+*.tfstate
+*.tfstate.backup
